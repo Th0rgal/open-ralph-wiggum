@@ -154,7 +154,7 @@ const ARGS_TEMPLATES: Record<string, (prompt: string, model: string, options?: A
   "codex": (prompt, model, options) => {
     const cmdArgs = ["exec"];
     if (model) cmdArgs.push("--model", model);
-    if (options?.allowAllPermissions) cmdArgs.push("--full-auto");
+    if (options?.allowAllPermissions) cmdArgs.push("--dangerously-bypass-approvals-and-sandbox");
     if (options?.extraFlags?.length) cmdArgs.push(...options.extraFlags);
     cmdArgs.push(prompt);
     return cmdArgs;

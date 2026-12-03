@@ -954,3 +954,60 @@ echo '<promise>COMPLETE</promise>'
     }
   });
 });
+
+describe("Codex permission flags", () => {
+  async function captureCodexArgs(extraArgs: string[]): Promise<string[]> {
+    const workdir = mkdtempSync(join(tmpdir(), "ralph-codex-flags-test."));
+    const fakeCodex = join(workdir, "codex");
+    const capturedArgs = join(workdir, "captured-args.txt");
+    const rootDir = join(import.meta.dir, "..");
+
+    try {
+      writeFileSync(fakeCodex, `#!/usr/bin/env bash
+printf '%s\\n' "$@" > "${capturedArgs}"
+echo '<promise>COMPLETE</promise>'
+`);
+      chmodSync(fakeCodex, 0o755);
+
+      const proc = Bun.spawn({
+        cmd: [
+          "bun",
+          join(rootDir, "ralph.ts"),
+          "Say done.",
+          "--agent", "codex",
+          "--max-iterations", "1",
+          "--no-commit",
+          "--no-questions",
+          "--no-stream",
+          ...extraArgs,
+        ],
+        cwd: workdir,
+        env: { ...process.env, RALPH_CODEX_BINARY: fakeCodex },
+        stdout: "pipe",
+        stderr: "pipe",
+      });
+      const [stdout, stderr, exitCode] = await Promise.all([
+        new Response(proc.stdout).text(),
+        new Response(proc.stderr).text(),
+        proc.exited,
+      ]);
+      expect(exitCode, `${stdout}\n${stderr}`).toBe(0);
+      return readFileSync(capturedArgs, "utf-8").split("\n");
+    } finally {
+      if (existsSync(workdir)) rmSync(workdir, { recursive: true, force: true });
+    }
+  }
+
+  it("bypasses approvals and sandbox when allow-all is on (default)", async () => {
+    const args = await captureCodexArgs([]);
+    expect(args[0]).toBe("exec");
+    expect(args).toContain("--dangerously-bypass-approvals-and-sandbox");
+    expect(args).not.toContain("--full-auto");
+  });
+
+  it("passes no permission flag when allow-all is off", async () => {
+    const args = await captureCodexArgs(["--no-allow-all"]);
+    expect(args).not.toContain("--dangerously-bypass-approvals-and-sandbox");
+    expect(args).not.toContain("--full-auto");
+  });
+});
