@@ -3,6 +3,9 @@
   <h3 align="center">Autonomous Agentic Loop for Claude Code, Codex, Copilot CLI, Cursor Agent, Qwen Code & OpenCode</h3>
 </p>
 
+> [!NOTE]
+> **Active Verified Stack & Next-Generation Tooling:** Active work on agentic verification, multi-agent Zygote build tooling, and formally verified native compilation now lives in [**`Th0rgal/orb`**](https://github.com/Th0rgal/orb) (desktop & agent runtime), [**`Th0rgal/turbo-lean`**](https://github.com/Th0rgal/turbo-lean) (content-addressed Lean 4 build/audit engine), and [**`Th0rgal/lean-native`**](https://github.com/Th0rgal/lean-native) (formally verified Lean 4 → LLVM/native compiler). `open-ralph-wiggum` remains available as a standalone lightweight CLI loop.
+
 <p align="center">
   <img src="screenshot.webp" alt="Open Ralph Wiggum - Iterative AI coding loop for multiple AI coding agents" />
 </p>
